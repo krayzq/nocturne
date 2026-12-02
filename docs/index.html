@@ -55,7 +55,7 @@
     { "@type": "Question", "name": "Is Nocturne free?",
       "acceptedAnswer": { "@type": "Answer", "text": "Yes, Nocturne is free for personal, noncommercial use. Download it only from the official GitHub Releases page." } },
     { "@type": "Question", "name": "Why do other players hear missing notes?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Roblox servers can drop dense note streams. Turn on Network safe mode in Nocturne and keep Shift Lock Switch off in Roblox settings." } }
+      "acceptedAnswer": { "@type": "Answer", "text": "Roblox servers can drop dense note streams. Turn on Network safe mode in Nocturne and keep the frame rate high." } }
   ]
 }
 </script>
@@ -161,7 +161,7 @@
         </a>
         <a class="btn" href="https://github.com/krayzq/nocturne">View on GitHub</a>
       </div>
-      <div class="meta" id="dlmeta">Latest version · 3.8 MB · no admin rights needed</div>
+      <div class="meta" id="dlmeta">Latest version · 3.8 MB</div>
       <div class="shot"><img src="visualizer.png" width="2680" height="1800" alt="Nocturne auto-playing Chopin's Nocturne Op. 9 No. 2 on a Roblox piano, with the falling-notes visualizer"></div>
     </div>
 
@@ -186,11 +186,11 @@
 
     <section id="how">
       <h2>Start playing in a minute</h2>
-      <p class="sub">No setup, no admin rights, no extra drivers.</p>
+      <p class="sub">No setup and no extra drivers.</p>
       <div class="steps">
         <div class="step"><b>Download &amp; install</b><span>Run <code>Nocturne_setup.exe</code>. If SmartScreen warns, click <i>More info → Run anyway</i>.</span></div>
         <div class="step"><b>Add your songs</b><span>Drop <code>.mid</code> files into <code>Documents\Nocturne\midi</code>. The list updates by itself.</span></div>
-        <div class="step"><b>Press F1 in Roblox</b><span>Sit at a piano, pick a song and press F1. Turn Shift Lock Switch off for sharps.</span></div>
+        <div class="step"><b>Press F1 in Roblox</b><span>Sit at a piano, pick a song and press F1. That's it.</span></div>
       </div>
       <div class="shot"><img src="library.png" width="2680" height="1800" loading="lazy" alt="Nocturne song library with favorites and a play queue"></div>
     </section>
@@ -202,7 +202,7 @@
         <details><summary>How do I auto play piano in Roblox?</summary><p>Install Nocturne, drop a <code>.mid</code> file or a Virtual Piano sheet into <code>Documents\Nocturne</code>, sit at a Roblox piano, click the song and press F1. Nocturne presses the right keys for you, with pedal and natural timing.</p></details>
         <details><summary>Does it work with Piano Rooms and MidiConnect?</summary><p>Yes. Use MidiConnect mode for Piano Rooms and Visual Pianos (88 keys, real velocity and pedal), or Keys mode for any letter-based Roblox piano.</p></details>
         <details><summary>Can it play Virtual Piano letter sheets?</summary><p>Yes. Paste a sheet in the app or save it as a <code>.txt</code> file, and Nocturne plays it like a MIDI at the tempo you choose.</p></details>
-        <details><summary>Why do other players hear missing notes?</summary><p>Roblox servers can drop dense note streams. Turn on Network safe mode in Nocturne, keep the frame rate high and Shift Lock Switch off.</p></details>
+        <details><summary>Why do other players hear missing notes?</summary><p>Roblox servers can drop dense note streams. Turn on Network safe mode in Nocturne and keep the frame rate high.</p></details>
         <details><summary>Is it free and safe?</summary><p>Nocturne is free for personal use, and its source code is public, so anyone can check what it does. Download it only from the official <a href="https://github.com/krayzq/nocturne/releases">GitHub Releases</a> page.</p></details>
       </div>
     </section>
@@ -230,7 +230,7 @@
       if (!exe) return;
       document.getElementById("dl").href = exe.browser_download_url;
       document.getElementById("dlmeta").textContent =
-        `${rel.tag_name} · ${(exe.size / 1e6).toFixed(1)} MB · no admin rights needed`;
+        `${rel.tag_name} · ${(exe.size / 1e6).toFixed(1)} MB`;
     })
     .catch(() => {});
 </script>
