@@ -1,8 +1,9 @@
 # Nocturne
 
-Piano autoplayer and live MIDI bridge for Roblox pianos (Windows).
+Free **Roblox piano autoplayer** and MIDI player for Windows. Auto-plays `.mid` files and Virtual Piano sheets
+on any Roblox piano (Piano Rooms / MidiConnect too), or lets you play live from your own MIDI keyboard.
 
-Made by **[@krayzq](https://github.com/krayzq)** · **[⬇ Download](https://github.com/krayzq/nocturne/releases/latest)**
+Made by **[@krayzq](https://github.com/krayzq)** · **[⬇ Download](https://github.com/krayzq/nocturne/releases/latest)** · [Website](https://krayzq.github.io/nocturne/)
 
 ![Nocturne playing Chopin's Nocturne Op. 9 No. 2 in the falling-notes visualizer](docs/visualizer.png)
 
