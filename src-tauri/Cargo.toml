@@ -1,0 +1,33 @@
+[package]
+name = "nocturne"
+version = "1.0.0"
+description = "Minimal piano autoplayer and live MIDI bridge for Roblox pianos"
+license-file = "../LICENSE.md"
+authors = ["krayzq"]
+publish = false
+repository = "https://github.com/krayzq/nocturne"
+homepage = "https://github.com/krayzq/nocturne"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "nocturne_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+midly = "0.5"
+rand = "0.8"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = true

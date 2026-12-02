@@ -1,0 +1,17 @@
+{
+  "name": "nocturne",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Minimal piano autoplayer and live MIDI bridge for Roblox pianos",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": "krayzq (https://github.com/krayzq)",
+  "repository": "github:krayzq/nocturne",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

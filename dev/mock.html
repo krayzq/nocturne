@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Dev harness: runs the real UI in a normal browser with a fake Rust core.
+     Serve the repo root (e.g. `python -m http.server 8765`) and open /dev/mock.html?page=library -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Nocturne (mock)</title>
+  <link rel="stylesheet" href="../ui/style.css">
+</head>
+<body>
+<script>
+  const params = new URLSearchParams(location.search);
+  const handlers = {};
+  const notes = [];
+  for (let i = 0; i < 260; i++) {
+    const t = i * 0.25;
+    notes.push([t, t + 0.22, 72 + [0, 2, 4, 5, 7, 9, 7, 5][i % 8], 0]);
+    if (i % 4 === 0) { notes.push([t, t + 0.9, 48 + [0, 7, 9, 5][(i / 4) % 4], 1]); notes.push([t, t + 0.9, 55 + [0, 7, 9, 5][(i / 4) % 4], 1]); }
+  }
+  notes.sort((a, b) => a[0] - b[0]);
+  const settings = {
+    language: params.get("lang") || "ru", output_mode: "keys", keys88: false, fold_out_of_range: true, transpose: 0, tempo: 1, batch_ms: 2,
+    retrigger_ms: 25, min_hold_ms: 30, game_only: true, velocity_curve: "custom", fixed_velocity: 90, custom_curve: [[0, 0], [30, 62], [90, 100], [127, 127]],
+    pedal_mode: "adaptive", pedal_sensitivity: 0.5, pedal_key: "space", pedal_style: "hold", humanize: 25, hum_timing: 1, hum_roll: 1, hum_drift: 1, hum_velocity: 1,
+    net_safe: false, net_max_chord: 5, net_max_nps: 24, auto_mute_drums: true, library_dir: "C:\\Users\\you\\Documents\\Nocturne", autoplay_next: true,
+    loop_mode: "off", shuffle: false, favorites: [], txt_bpm: 116, preview_volume: 70, preview_sound: "grand", always_on_top: true, follow_roblox: true, keep_game_focus: true, opacity: 1, compact: false, show_key_labels: true,
+    accent: params.get("accent") || "#8B7CF6", theme_name: params.get("theme") || "midnight", radius: 14, font_scale: 100, animations: true, view_mode: "settings",
+    vis_style: params.get("vis") || "fall", vis_window: 4, vis_glow: true, vis_colors: "tracks", live_device: "Digital Piano-1", live_enabled: false, live_channel: -1,
+    live_pedal: true, live_transpose: 0, hotkeys: { play: "F1", back: "F2", forward: "F3", stop: "F4", next: "F5" },
+  };
+  const lib = ["Chasing Kou (Drowning Love)", "Death Note - Light's Theme", "Madk1d - Martin rose", "promise-reprise-silent-hill-2", "Say Yes to Heaven (Piano only)",
+    "Was Wollen Wir Trinken", "_DJ ZUP RAIii_ - револьвер", "Megalovania", "Interstellar - Main Theme", "River Flows in You", "Comptine d'un autre été", "Gymnopédie No.1", "Clair de Lune"]
+    .map((n, i) => ({ path: `C:\\lib\\midi\\${n}.mid`, name: n, fav: i === 1 }));
+  let pos = 0, playing = params.has("playing");
+  window.__TAURI__ = {
+    core: { invoke: async (cmd, a) => {
+      switch (cmd) {
+        case "init": return { settings, version: "1.0.0", devices: ["Digital Piano-1", "loopMIDI Port"], hotkeys_failed: [], settings_path: "" };
+        case "library": return a.tab === "txt" ? [] : a.tab === "fav" ? lib.filter((x) => x.fav) : lib;
+        case "load": return { title: "Chasing Kou (Drowning Love)", path: a.path, kind: "midi", bpm: 120, duration: 66, has_file_pedal: false,
+          tracks: [{ name: "Right Hand", instrument: "Piano", channel: 0, is_drum: false, is_piano: true, note_count: 260, enabled: true },
+                   { name: "Left Hand", instrument: "Piano", channel: 1, is_drum: false, is_piano: true, note_count: 130, enabled: true },
+                   { name: "Drums", instrument: "Drums", channel: 9, is_drum: true, is_piano: false, note_count: 80, enabled: false }], notes };
+        case "transport": if (a.action === "toggle") playing = !playing; return { pos, dur: 66, playing, gated: false, tempo: 1, nps: 7, dropped: 0, retriggers: 3 };
+        case "sheet_stats": return [42, 21];
+        case "preview": return { duration: 66, notes: notes.map((n) => [n[0], n[1] + 0.15, n[2], n[3] ? 70 : 95]) };
+        case "toggle_fav": return true;
+        default: return null;
+      }
+    } },
+    event: { listen: async (name, fn) => { handlers[name] = fn; return () => {}; } },
+    webview: { getCurrentWebview: () => ({ onDragDropEvent: async () => {} }) },
+  };
+  setInterval(() => {
+    if (playing) pos = (pos + 0.033) % 66;
+    const active = notes.filter((n) => n[0] <= pos && pos < n[1]).map((n) => n[2]);
+    handlers.tick && handlers.tick({ payload: { pos, dur: 66, playing, gated: false, tempo: 1, nps: 7, dropped: 0, retriggers: 3, roblox: true, active, pedal: playing, live: false, live_nps: 0, vel: [70, 92], vel_seq: 1 } });
+  }, 33);
+</script>
+<div id="app">
+  <nav class="rail"></nav><main class="main"></main>
+</div>
+<script>
+  // pull the real body markup from ui/index.html so the mock never drifts
+  const bust = `?v=${Date.now()}`;
+  document.querySelector('link[rel=stylesheet]').href = "../ui/style.css" + bust;
+  fetch("../ui/index.html", { cache: "no-store" }).then((r) => r.text()).then((html) => {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    document.body.querySelector("#app").replaceWith(doc.querySelector("#app"));
+    for (const id of ["tooltip", "drop"]) document.body.append(doc.getElementById(id));
+    const s = document.createElement("script"); s.src = "../ui/app.js" + bust;
+    s.onload = () => setTimeout(async () => {
+      const p = params.get("page"); if (p) document.querySelector(`.nav-btn[data-page="${p}"]`).click();
+      if (params.has("load")) document.querySelector("#libList .face").click();
+      if (params.has("sub")) document.querySelectorAll("#page-playback .seg button")[+params.get("sub")].click();
+    }, 400);
+    document.body.append(s);
+  });
+</script>
+</body>
+</html>
