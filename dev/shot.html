@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Promo frame for README screenshots: the mock UI inside a Windows-style window on a soft
+     gradient. Query parameters are passed on to mock.html, e.g.
+     shot.html?demo&lang=en&page=visualizer&load&autoplay&pos=44 -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Nocturne screenshot</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: grid; place-items: center; overflow: hidden;
+    background:
+      radial-gradient(900px 620px at 18% 12%, rgba(139, 124, 246, .38), transparent 62%),
+      radial-gradient(820px 600px at 88% 92%, rgba(214, 96, 196, .28), transparent 60%),
+      radial-gradient(600px 400px at 70% 10%, rgba(80, 140, 255, .14), transparent 60%),
+      #07070c;
+  }
+  .win {
+    width: 1180px; border-radius: 12px; overflow: hidden; background: #0e1014;
+    box-shadow: 0 50px 140px rgba(0, 0, 0, .65), 0 18px 40px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .09);
+  }
+  .bar {
+    height: 32px; display: flex; align-items: center; gap: 9px; padding-left: 12px;
+    background: #0e1014; color: #c9ccd6; font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  }
+  .bar svg { width: 16px; height: 16px; }
+  .btns { margin-left: auto; display: flex; height: 100%; }
+  .btns span { width: 46px; display: grid; place-items: center; font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets"; color: #aeb2bd; }
+  iframe { display: block; border: 0; width: 1180px; height: 780px; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar">
+    <svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#222734"/><g fill="#e7e9f0"><rect x="12" y="16" width="9" height="32" rx="2.5"/><rect x="23" y="16" width="9" height="32" rx="2.5"/><rect x="34" y="16" width="9" height="32" rx="2.5"/><rect x="45" y="16" width="9" height="32" rx="2.5"/></g><g fill="#8b7cf6"><rect x="18" y="16" width="7" height="19" rx="2"/><rect x="29" y="16" width="7" height="19" rx="2"/><rect x="40" y="16" width="7" height="19" rx="2"/></g></svg>
+    Nocturne
+    <div class="btns"><span>&#xE921;</span><span>&#xE922;</span><span>&#xE8BB;</span></div>
+  </div>
+  <iframe id="app"></iframe>
+</div>
+<script>document.getElementById("app").src = "mock.html" + location.search;</script>
+</body>
+</html>

@@ -11,13 +11,43 @@
 <script>
   const params = new URLSearchParams(location.search);
   const handlers = {};
+  // ?demo: a nocturne-like piece (12/8, I–vi–IV–V7 in E-flat) and a tidy library, for screenshots.
+  const demo = params.has("demo");
+  function demoNotes() {
+    const e = 0.3, bar = 12 * e, out = [];
+    const chords = [[39, 51, 55, 58, 63], [36, 48, 51, 55, 60], [44, 51, 56, 60, 63], [46, 50, 53, 56, 58]];
+    const lh = [0, 1, 2, 3, 4, 3, 0, 1, 2, 3, 4, 3];
+    const melody = [
+      [[0, 4, 70], [4, 2, 79], [6, 3, 77], [9, 3, 75]], [[0, 3, 79], [3, 1, 77], [4, 2, 75], [6, 6, 72]],
+      [[0, 4, 72], [4, 2, 75], [6, 3, 80], [9, 3, 79]], [[0, 3, 77], [3, 1, 79], [4, 1, 77], [5, 1, 75], [6, 6, 74]],
+      [[0, 4, 70], [4, 2, 79], [6, 2, 77], [8, 1, 79], [9, 3, 82]], [[0, 3, 84], [3, 3, 82], [6, 3, 79], [9, 3, 75]],
+      [[0, 2, 77], [2, 1, 80], [3, 3, 84], [6, 2, 82], [8, 1, 80], [9, 3, 77]],
+      [[0, 3, 75], [3, 1.5, 74], [4.5, 0.5, 75], [5, 0.5, 77], [5.5, 0.5, 79], [6, 6, 75]],
+    ];
+    const SCALE = new Set([3, 5, 7, 8, 10, 0, 2]); // E-flat major
+    const thirdBelow = (p) => { let q = p, steps = 0; while (steps < 2) { q--; if (SCALE.has(q % 12)) steps++; } return q; };
+    for (let rep = 0; rep < 4; rep++) for (let b = 0; b < 8; b++) {
+      const t0 = (rep * 8 + b) * bar, c = chords[b % 4];
+      lh.forEach((k, i) => out.push([t0 + i * e, t0 + i * e + (k === 0 ? 5.5 : 1.6) * e, c[k], 1]));
+      if (rep) out.push([t0, t0 + 11 * e, c[0] + 12, 1]); // bass octave from the 2nd verse on
+      for (const [s, l, p0] of melody[b]) {
+        const p = p0 + (rep === 2 && p0 <= 77 ? 12 : 0), st = t0 + s * e, en = t0 + (s + l) * e - 0.04;
+        out.push([st, en, p, 0]);
+        if (rep && l >= 2) out.push([st + 0.02, en, thirdBelow(p), 0]); // sweeter in thirds
+      }
+    }
+    return out.sort((a, b) => a[0] - b[0]);
+  }
   const notes = [];
-  for (let i = 0; i < 260; i++) {
+  if (demo) notes.push(...demoNotes());
+  else for (let i = 0; i < 260; i++) {
     const t = i * 0.25;
     notes.push([t, t + 0.22, 72 + [0, 2, 4, 5, 7, 9, 7, 5][i % 8], 0]);
     if (i % 4 === 0) { notes.push([t, t + 0.9, 48 + [0, 7, 9, 5][(i / 4) % 4], 1]); notes.push([t, t + 0.9, 55 + [0, 7, 9, 5][(i / 4) % 4], 1]); }
   }
   notes.sort((a, b) => a[0] - b[0]);
+  const DUR = Math.ceil(Math.max(...notes.map((n) => n[1])));
+  const SONG = demo ? "Chopin - Nocturne Op 9 No 2" : "Chasing Kou (Drowning Love)";
   const settings = {
     language: params.get("lang") || "ru", output_mode: "keys", keys88: false, fold_out_of_range: true, transpose: 0, tempo: 1, batch_ms: 2,
     retrigger_ms: 25, min_hold_ms: 30, game_only: true, velocity_curve: "custom", fixed_velocity: 90, custom_curve: [[0, 0], [30, 62], [90, 100], [127, 127]],
@@ -28,22 +58,28 @@
     vis_style: params.get("vis") || "fall", vis_window: 4, vis_glow: true, vis_colors: "tracks", live_device: "Digital Piano-1", live_enabled: false, live_channel: -1,
     live_pedal: true, live_transpose: 0, hotkeys: { play: "F1", back: "F2", forward: "F3", stop: "F4", next: "F5" },
   };
-  const lib = ["Chasing Kou (Drowning Love)", "Death Note - Light's Theme", "Madk1d - Martin rose", "promise-reprise-silent-hill-2", "Say Yes to Heaven (Piano only)",
-    "Was Wollen Wir Trinken", "_DJ ZUP RAIii_ - револьвер", "Megalovania", "Interstellar - Main Theme", "River Flows in You", "Comptine d'un autre été", "Gymnopédie No.1", "Clair de Lune"]
-    .map((n, i) => ({ path: `C:\\lib\\midi\\${n}.mid`, name: n, fav: i === 1 }));
-  let pos = 0, playing = params.has("playing");
+  const lib = (demo
+    ? ["Chopin - Nocturne Op 9 No 2", "Hans Zimmer - Cornfield Chase (Interstellar)", "Joe Hisaishi - One Summer's Day (Spirited Away)", "Yiruma - River Flows in You",
+       "Ludovico Einaudi - Experience", "Debussy - Clair de Lune", "Ramin Djawadi - Light of the Seven (Game of Thrones)", "Max Richter - On the Nature of Daylight",
+       "TK from Ling tosite sigure - Unravel (Tokyo Ghoul)", "Linked Horizon - Guren No Yumiya (Attack on Titan)", "Lana Del Rey - Say Yes to Heaven", "Linkin Park - What I've Done",
+       "Pixies - Where Is My Mind", "Metallica - Master of Puppets"]
+    : ["Chasing Kou (Drowning Love)", "Death Note - Light's Theme", "Madk1d - Martin rose", "promise-reprise-silent-hill-2", "Say Yes to Heaven (Piano only)",
+       "Was Wollen Wir Trinken", "_DJ ZUP RAIii_ - револьвер", "Megalovania", "Interstellar - Main Theme", "River Flows in You", "Comptine d'un autre été", "Gymnopédie No.1", "Clair de Lune"])
+    .map((n, i) => ({ path: `C:\\lib\\midi\\${n}.mid`, name: n, fav: demo ? i === 1 || i === 6 : i === 1 }));
+  let pos = +params.get("pos") || 0, playing = params.has("playing");
+  const nps = () => notes.filter((n) => n[0] <= pos && n[0] > pos - 1).length;
   window.__TAURI__ = {
     core: { invoke: async (cmd, a) => {
       switch (cmd) {
         case "init": return { settings, version: "1.0.0", devices: ["Digital Piano-1", "loopMIDI Port"], hotkeys_failed: [], settings_path: "" };
         case "library": return a.tab === "txt" ? [] : a.tab === "fav" ? lib.filter((x) => x.fav) : lib;
-        case "load": return { title: "Chasing Kou (Drowning Love)", path: a.path, kind: "midi", bpm: 120, duration: 66, has_file_pedal: false,
-          tracks: [{ name: "Right Hand", instrument: "Piano", channel: 0, is_drum: false, is_piano: true, note_count: 260, enabled: true },
-                   { name: "Left Hand", instrument: "Piano", channel: 1, is_drum: false, is_piano: true, note_count: 130, enabled: true },
-                   { name: "Drums", instrument: "Drums", channel: 9, is_drum: true, is_piano: false, note_count: 80, enabled: false }], notes };
-        case "transport": if (a.action === "toggle") playing = !playing; return { pos, dur: 66, playing, gated: false, tempo: 1, nps: 7, dropped: 0, retriggers: 3 };
+        case "load": return { title: SONG, path: a.path, kind: "midi", bpm: demo ? 66 : 120, duration: DUR, has_file_pedal: false,
+          tracks: [{ name: "Right Hand", instrument: "Piano", channel: 0, is_drum: false, is_piano: true, note_count: notes.filter((n) => !n[3]).length, enabled: true },
+                   { name: "Left Hand", instrument: "Piano", channel: 1, is_drum: false, is_piano: true, note_count: notes.filter((n) => n[3]).length, enabled: true },
+                   ...(demo ? [] : [{ name: "Drums", instrument: "Drums", channel: 9, is_drum: true, is_piano: false, note_count: 80, enabled: false }])], notes };
+        case "transport": if (a.action === "toggle") playing = !playing; return { pos, dur: DUR, playing, gated: false, tempo: 1, nps: nps(), dropped: 0, retriggers: 3 };
         case "sheet_stats": return [42, 21];
-        case "preview": return { duration: 66, notes: notes.map((n) => [n[0], n[1] + 0.15, n[2], n[3] ? 70 : 95]) };
+        case "preview": return { duration: DUR, notes: notes.map((n) => [n[0], n[1] + 0.15, n[2], n[3] ? 70 : 95]) };
         case "toggle_fav": return true;
         default: return null;
       }
@@ -52,9 +88,9 @@
     webview: { getCurrentWebview: () => ({ onDragDropEvent: async () => {} }) },
   };
   setInterval(() => {
-    if (playing) pos = (pos + 0.033) % 66;
+    if (playing) pos = (pos + 0.033) % DUR;
     const active = notes.filter((n) => n[0] <= pos && pos < n[1]).map((n) => n[2]);
-    handlers.tick && handlers.tick({ payload: { pos, dur: 66, playing, gated: false, tempo: 1, nps: 7, dropped: 0, retriggers: 3, roblox: true, active, pedal: playing, live: false, live_nps: 0, vel: [70, 92], vel_seq: 1 } });
+    handlers.tick && handlers.tick({ payload: { pos, dur: DUR, playing, gated: false, tempo: 1, nps: nps(), dropped: 0, retriggers: 3, roblox: true, active, pedal: playing, live: false, live_nps: 0, vel: [70, 92], vel_seq: 1 } });
   }, 33);
 </script>
 <div id="app">
@@ -73,6 +109,8 @@
       const p = params.get("page"); if (p) document.querySelector(`.nav-btn[data-page="${p}"]`).click();
       if (params.has("load")) document.querySelector("#libList .face").click();
       if (params.has("sub")) document.querySelectorAll("#page-playback .seg button")[+params.get("sub")].click();
+      if (params.has("queue")) setTimeout(() => lib.slice(2, 2 + +params.get("queue")).forEach((x) => enqueue(x.path)), 200);
+      if (params.has("autoplay")) setTimeout(() => document.querySelector("#playBtn").click(), 500);
     }, 400);
     document.body.append(s);
   });
